@@ -1,0 +1,50 @@
+[project]
+name = "coco-wiki"
+dynamic = ["version"]
+description = "Wiki + Codebase MCP Server"
+requires-python = ">=3.12"
+dependencies = [
+    "cocoindex>=1.0.0",
+    "fastmcp>=3.3.0",
+    "psycopg[binary]>=3.1.0",
+    "pgvector>=0.3.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.18.0",
+    "tree-sitter>=0.25.0",
+    "tree-sitter-language-pack>=1.8.0",
+    "python-frontmatter>=1.2.0",
+    "markdown-it-py>=4.2.0",
+    "mdit-py-plugins>=0.6.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "structlog>=24.0.0",
+    "click>=8.1.0",
+]
+
+[project.scripts]
+coco-wiki = "coco_wiki.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-docker>=3.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+]
+
+[tool.hatch.version]
+path = "src/coco_wiki/__init__.py"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
