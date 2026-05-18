@@ -1,0 +1,25 @@
+embedding:
+  provider: ollama
+  model: nomic-embed-text
+  base_url: http://ollama:11434
+  dimensions: 768
+
+postgres:
+  dsn: postgresql://wiki:wiki@postgres:5432/wiki
+
+mcp:
+  transport: sse
+  port: 8765
+
+poll_interval_minutes: 15
+
+repos:
+  - name: wiki
+    kind: wiki
+    url: git@github.com:yourorg/wiki.git
+    branch: main
+  
+  - name: app
+    kind: code
+    url: git@github.com:yourorg/app.git
+    branch: main
