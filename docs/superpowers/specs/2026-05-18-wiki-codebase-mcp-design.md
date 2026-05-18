@@ -438,7 +438,7 @@ Connect with the official `mcp` Python client, list tools, call each one, verify
 | Indexing engine | `cocoindex` | Apache-2.0 | Incremental, AST chunking, Ollama via LiteLLM |
 | Code flow seed | `cocoindex-io/realtime-codebase-indexing` | Apache-2.0 | Smallest reference; fork the flow file |
 | JS / TS grammars | `tree-sitter-language-pack` (kreuzberg-dev) | MIT | Pre-compiled wheels; ships `javascript`, `jsx`, `typescript`, `tsx` |
-| JS / TS parsing | `py-tree-sitter` | MIT | Official Python bindings |
+| JS / TS parsing | `tree-sitter` (PyPI; upstream repo `tree-sitter/py-tree-sitter`) | MIT | Official Python bindings |
 | MCP framework | `PrefectHQ/fastmcp` | Apache-2.0 | Active standalone, weekly releases |
 | Frontmatter | `python-frontmatter` | MIT | Standard YAML frontmatter |
 | Markdown tokenize | `markdown-it-py` + `mdit_py_plugins` | MIT | Heading-aware splitting |
