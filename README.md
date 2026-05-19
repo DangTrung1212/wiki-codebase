@@ -23,7 +23,24 @@ In active development. Following the implementation plan at [`docs/superpowers/p
 | 13 | Docker Compose deployment (postgres + ollama + coco-wiki) | Pending |
 | 14 | Evaluation harness + CI | Pending |
 
-34 unit tests passing.
+34 unit tests passing. Next up: Task 9 (Link Resolver).
+
+## Resuming Work
+
+If you're picking this up in a fresh session:
+
+1. Read `docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.md` for the design and `docs/superpowers/plans/2026-05-18-wiki-codebase-mcp-implementation.md` for the task list.
+2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 34 passes.
+3. Resume execution from Task 9 using the subagent-driven workflow:
+   - Implementer subagent → spec compliance review → code quality review
+   - Amend until both reviews pass, then move to Task 10
+4. Conventions established in Tasks 1-8:
+   - Path B (no cocoindex): `src/coco_wiki/flows/embedding.py` shares the Ollama HTTP helper between code and wiki flows
+   - `structlog.get_logger()` with snake_case event names + structured kwargs
+   - `os.walk(..., followlinks=False)` + `dirnames[:] = [...]` for repo walking
+   - SQLAlchemy 2.x ORM (`Mapped[...]`, `mapped_column`) plus alembic migrations
+   - Tests under `tests/unit/`, fixtures in `tests/conftest.py` and `tests/fixtures/`
+   - Per-task `git commit --amend --no-edit` after review fixes (history stays linear; SHAs change)
 
 ## Architecture
 
