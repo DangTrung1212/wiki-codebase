@@ -1,0 +1,91 @@
+# Compose v2 ignores ``version:``; omit it.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: wiki
+      POSTGRES_PASSWORD: wiki
+      POSTGRES_DB: wiki
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wiki -d wiki"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    # ``ollama serve`` is the default entrypoint, no CMD override needed.
+    healthcheck:
+      # ollama doesn't ship curl; use a TCP-level probe instead.
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Run once before first deploy:
+  # ``docker compose --profile migrate up coco-wiki-migrate``
+  coco-wiki-migrate:
+    build:
+      context: .
+      dockerfile: docker/coco-wiki/Dockerfile
+    image: coco-wiki:latest
+    profiles: ["migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://wiki:wiki@postgres:5432/wiki
+    command: ["alembic", "upgrade", "head"]
+
+  # Long-running MCP server. After first deploy:
+  # ``docker compose up -d coco-wiki``.
+  coco-wiki:
+    build:
+      context: .
+      dockerfile: docker/coco-wiki/Dockerfile
+    image: coco-wiki:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    volumes:
+      # Operator-supplied config (read-only). ``config.yml`` is project-local;
+      # see ``config.example.yml`` for the schema. Runtime DSN is read from
+      # ``postgres.dsn`` in this file, so no DATABASE_URL env var is needed.
+      - ./config.yml:/app/config.yml:ro
+      - repos-workspace:/workspace/repos
+    ports:
+      - "8765:8765"
+
+  # On-demand indexer. Runs the index loop once and exits. Schedule via cron
+  # on the host: ``docker compose run --rm coco-wiki-index``.
+  coco-wiki-index:
+    build:
+      context: .
+      dockerfile: docker/coco-wiki/Dockerfile
+    image: coco-wiki:latest
+    profiles: ["index"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+      - repos-workspace:/workspace/repos
+    command: ["coco-wiki", "index"]
+
+volumes:
+  postgres-data:
+  ollama-data:
+  repos-workspace:

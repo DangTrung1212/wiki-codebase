@@ -64,13 +64,17 @@ See the [design doc](docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.
 
 ## Quick Start
 
-Once Tasks 11-13 land:
+1. Copy `config.example.yml` to `config.yml` and edit (especially `repos:`).
+2. Build the image: `docker compose build`.
+3. Run migrations: `docker compose --profile migrate up coco-wiki-migrate`.
+4. Pull the embedding model: `docker compose exec ollama ollama pull nomic-embed-text`.
+5. Start the MCP server: `docker compose up -d coco-wiki postgres ollama`.
+6. Index repos (run on demand or schedule via cron): `docker compose run --rm coco-wiki-index`.
+7. Health check: `docker compose run --rm coco-wiki coco-wiki doctor`.
 
-1. Copy `config.example.yml` to `config.yml` and edit
-2. Start services: `docker compose up -d`
-3. Run migrations: `uv run alembic upgrade head`
-4. Index repos: `uv run coco-wiki index`
-5. Start MCP server: `uv run coco-wiki serve`
+The MCP server listens on `localhost:8765` (HTTP transport). For stdio
+clients, set `mcp.transport: stdio` in `config.yml` and run via
+`docker compose run --rm coco-wiki coco-wiki serve` instead.
 
 ## Development
 

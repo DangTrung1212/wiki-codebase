@@ -13,10 +13,11 @@ mcp:
 
 poll_interval_minutes: 15
 
-# Where the indexer clones repositories. Resolved relative to the
-# current working directory when relative. Use an absolute path on
-# servers (e.g. /var/lib/coco-wiki/repos).
-workspace_dir: ./repos
+# Where the indexer clones repositories. Must point inside the
+# ``repos-workspace`` volume mount when running under docker compose;
+# the default below matches the volume's mount path. For local
+# (non-docker) dev use a relative path like ``./repos``.
+workspace_dir: /workspace/repos
 
 repos:
   - name: wiki
