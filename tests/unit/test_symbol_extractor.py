@@ -1,8 +1,7 @@
 """Test symbol extraction."""
 
-import pytest
 from pathlib import Path
-from coco_wiki.symbols.extractor import SymbolExtractor, Symbol
+from coco_wiki.symbols.extractor import SymbolExtractor
 
 def test_extract_typescript_symbols(ts_fixtures: Path):
     """Test extracting symbols from TypeScript."""

@@ -1,8 +1,7 @@
 """Test wiki chunker."""
 
-import pytest
 from pathlib import Path
-from coco_wiki.chunking.wiki import WikiChunker, WikiChunk
+from coco_wiki.chunking.wiki import WikiChunker
 
 
 def test_chunk_wiki_with_frontmatter(wiki_fixtures: Path):

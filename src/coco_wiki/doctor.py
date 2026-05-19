@@ -136,7 +136,7 @@ class Doctor:
     def check_index_stats(self) -> dict[str, Any]:
         """High-level row counts across the indexed tables."""
         with self.engine.connect() as conn:
-            code = conn.execute(
+            code_row = conn.execute(
                 text(
                     """
                     SELECT COUNT(*) AS chunks,
@@ -145,8 +145,11 @@ class Doctor:
                     FROM code_chunks
                     """
                 )
-            ).fetchone()._mapping
-            wiki = conn.execute(
+            ).fetchone()
+            # COUNT(*) without GROUP BY always returns exactly one row.
+            assert code_row is not None
+            code = code_row._mapping
+            wiki_row = conn.execute(
                 text(
                     """
                     SELECT COUNT(*) AS chunks,
@@ -154,8 +157,10 @@ class Doctor:
                     FROM wiki_chunks
                     """
                 )
-            ).fetchone()._mapping
-            sym = conn.execute(
+            ).fetchone()
+            assert wiki_row is not None
+            wiki = wiki_row._mapping
+            sym_row = conn.execute(
                 text(
                     """
                     SELECT COUNT(*) AS total,
@@ -163,7 +168,9 @@ class Doctor:
                     FROM symbols
                     """
                 )
-            ).fetchone()._mapping
+            ).fetchone()
+            assert sym_row is not None
+            sym = sym_row._mapping
 
         return {
             "code": {

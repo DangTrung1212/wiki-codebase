@@ -57,8 +57,12 @@ def embed_text(text: str, embedding_config: dict[str, Any]) -> list[float]:
     response.raise_for_status()
     data = response.json()
     embedding = data.get("embedding")
-    if not embedding:
+    if not isinstance(embedding, list) or not embedding:
         raise RuntimeError(f"Ollama returned empty embedding for model {model!r}")
+    if not all(isinstance(v, (int, float)) for v in embedding):
+        raise RuntimeError(
+            f"Ollama returned non-numeric embedding for model {model!r}"
+        )
 
     if len(embedding) != expected_dims:
         raise RuntimeError(
@@ -68,4 +72,4 @@ def embed_text(text: str, embedding_config: dict[str, Any]) -> list[float]:
             f"changing models."
         )
 
-    return embedding
+    return [float(v) for v in embedding]

@@ -136,6 +136,10 @@ class SymbolExtractor:
             if def_node is None:
                 continue
 
+            # ``Node.text`` is typed as ``bytes | None`` because tree-sitter
+            # streams text lazily, but a captured name node always has the
+            # source bytes attached for a parse rooted in our buffer.
+            assert name_node.text is not None
             name = name_node.text.decode("utf8")
             kind = _KIND_MAPPING.get(def_node.type, "unknown")
 
@@ -145,6 +149,9 @@ class SymbolExtractor:
                 if class_node is not None:
                     class_name_node = self._find_name_node(class_node)
                     if class_name_node is not None:
+                        # Same invariant as above: a captured node always
+                        # carries its source bytes.
+                        assert class_name_node.text is not None
                         class_name = class_name_node.text.decode("utf8")
                         qualified_name = f"{class_name}.{name}"
 
@@ -209,10 +216,15 @@ class SymbolExtractor:
                 if child.type == "variable_declarator":
                     name_node = self._find_name_node(child)
                     if name_node is not None:
+                        # Captured nodes always carry their source bytes; the
+                        # ``bytes | None`` type is just tree-sitter's default.
+                        assert name_node.text is not None
                         names.append(name_node.text.decode("utf8"))
             return names
 
         name_node = self._find_name_node(decl_node)
         if name_node is not None:
+            # Same invariant as above.
+            assert name_node.text is not None
             names.append(name_node.text.decode("utf8"))
         return names

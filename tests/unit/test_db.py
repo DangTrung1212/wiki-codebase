@@ -1,8 +1,6 @@
 """Test database connection and models."""
 
-import pytest
-from sqlalchemy import text
-from coco_wiki.db import get_engine, init_db
+from coco_wiki.db import get_engine
 
 
 def test_engine_creation():

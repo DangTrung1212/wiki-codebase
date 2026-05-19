@@ -117,8 +117,9 @@ class GitPoller:
             changed = old_commit != new_commit
             
             if changed:
-                logger.info("repo_updated", name=state.name, 
-                           old=old_commit[:7], new=new_commit[:7])
+                logger.info("repo_updated", name=state.name,
+                           old=old_commit[:7] if old_commit else "(none)",
+                           new=new_commit[:7])
             
             return (new_commit, changed)
             

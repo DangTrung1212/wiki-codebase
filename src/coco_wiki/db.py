@@ -1,7 +1,7 @@
 """Database connection and session management."""
 
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
 
@@ -24,7 +24,7 @@ def normalize_dsn(dsn: str) -> str:
     return dsn
 
 
-def get_engine(dsn: str):
+def get_engine(dsn: str) -> Engine:
     """Create SQLAlchemy engine with pgvector support."""
     return create_engine(
         normalize_dsn(dsn),
@@ -33,13 +33,13 @@ def get_engine(dsn: str):
     )
 
 
-def init_db(engine) -> None:
+def init_db(engine: Engine) -> None:
     """Initialize database: enable pgvector extension."""
     with engine.connect() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         conn.commit()
 
 
-def get_session_factory(engine):
+def get_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Create session factory."""
     return sessionmaker(bind=engine, expire_on_commit=False)

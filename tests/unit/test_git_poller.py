@@ -1,8 +1,7 @@
 """Test git poller."""
 
-import pytest
 from pathlib import Path
-from coco_wiki.poller.git import GitPoller, RepoState
+from coco_wiki.poller.git import RepoState
 
 def test_repo_state_creation():
     """Test RepoState dataclass."""

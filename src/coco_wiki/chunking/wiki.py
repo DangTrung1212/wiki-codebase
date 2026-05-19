@@ -23,7 +23,7 @@ is logged and the file is processed as plain markdown body.
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
-from typing import Optional
+from typing import Any, Optional
 
 import frontmatter
 import structlog
@@ -57,7 +57,7 @@ class WikiChunk:
     content: str
     start_line: int
     end_line: int
-    frontmatter: dict = field(default_factory=dict)
+    frontmatter: dict[str, Any] = field(default_factory=dict)
     wikilinks: list[str] = field(default_factory=list)
 
 
@@ -83,7 +83,7 @@ class WikiChunker:
         # types (ScannerError, ParserError, ...) so we catch broadly.
         try:
             post = frontmatter.loads(content)
-            fm: dict = dict(post.metadata) if post.metadata else {}
+            fm: dict[str, Any] = dict(post.metadata) if post.metadata else {}
             body: str = post.content
         except Exception as e:
             logger.warning(

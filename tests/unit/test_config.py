@@ -2,7 +2,7 @@
 
 import pytest
 from pathlib import Path
-from coco_wiki.config import load_config, Config
+from coco_wiki.config import load_config
 
 def test_load_config_from_yaml(tmp_path: Path):
     """Test loading config from YAML file."""

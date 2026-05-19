@@ -1,13 +1,15 @@
 """SQLAlchemy ORM models."""
 
 from datetime import datetime
+from typing import Any
+
 from sqlalchemy import (
     String, Integer, BigInteger, Text, Boolean, TIMESTAMP, CheckConstraint,
     ForeignKey, UniqueConstraint, Index, ARRAY, LargeBinary, text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import JSONB
-from pgvector.sqlalchemy import Vector
+from pgvector.sqlalchemy import Vector  # type: ignore[import-untyped]
 from .db import Base
 
 
@@ -103,7 +105,7 @@ class WikiChunk(Base):
     end_line: Mapped[int] = mapped_column(Integer, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(768))
-    frontmatter: Mapped[dict] = mapped_column(
+    frontmatter: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
         nullable=False,
         default=dict,
