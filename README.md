@@ -21,9 +21,9 @@ In active development. Following the implementation plan at [`docs/superpowers/p
 | 11 | MCP server + 7 tools | Done |
 | 12 | CLI (`serve` / `index` / `doctor`) | Done |
 | 13 | Docker Compose deployment (postgres + ollama + coco-wiki) | Done |
-| 14 | Evaluation harness + CI | Pending |
+| 14 | Evaluation harness + CI | Done |
 
-96 unit tests passing. Next up: Task 14 (Evaluation harness + CI).
+105 unit tests passing. All implementation tasks complete.
 
 ## Resuming Work
 
