@@ -43,3 +43,6 @@ Thumbs.db
 config.yml
 /repos/
 *.log
+
+# User-installed opencode skill bundles (not part of this project's source)
+.agents/
