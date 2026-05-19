@@ -25,23 +25,6 @@ In active development. Following the implementation plan at [`docs/superpowers/p
 
 105 unit tests passing. All implementation tasks complete.
 
-## Resuming Work
-
-If you're picking this up in a fresh session:
-
-1. Read `docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.md` for the design and `docs/superpowers/plans/2026-05-18-wiki-codebase-mcp-implementation.md` for the task list.
-2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 96 passes.
-3. Resume execution from Task 14 using the subagent-driven workflow:
-   - Implementer subagent → spec compliance review → code quality review
-   - Amend until both reviews pass, then run the final cross-task review
-4. Conventions established in Tasks 1-13:
-   - Path B (no cocoindex): `src/coco_wiki/flows/embedding.py` shares the Ollama HTTP helper between code and wiki flows
-   - `structlog.get_logger()` with snake_case event names + structured kwargs
-   - `os.walk(..., followlinks=False)` + `dirnames[:] = [...]` for repo walking
-   - SQLAlchemy 2.x ORM (`Mapped[...]`, `mapped_column`) plus alembic migrations
-   - Tests under `tests/unit/`, fixtures in `tests/conftest.py` and `tests/fixtures/`
-   - Per-task `git commit --amend --no-edit` after review fixes (history stays linear; SHAs change)
-
 ## Architecture
 
 ```
@@ -66,11 +49,12 @@ See the [design doc](docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.
 
 1. Copy `config.example.yml` to `config.yml` and edit (especially `repos:`).
 2. Build the image: `docker compose build`.
-3. Run migrations: `docker compose --profile migrate up coco-wiki-migrate`.
-4. Pull the embedding model: `docker compose exec ollama ollama pull nomic-embed-text`.
-5. Start the MCP server: `docker compose up -d coco-wiki postgres ollama`.
-6. Index repos (run on demand or schedule via cron): `docker compose run --rm coco-wiki-index`.
-7. Health check: `docker compose run --rm coco-wiki coco-wiki doctor`.
+3. Start postgres + ollama: `docker compose up -d postgres ollama`.
+4. Run migrations once: `docker compose --profile migrate up coco-wiki-migrate`.
+5. Pull the embedding model: `docker compose exec ollama ollama pull nomic-embed-text`.
+6. Start the MCP server: `docker compose up -d coco-wiki`.
+7. Index repos (run on demand or schedule via cron): `docker compose run --rm coco-wiki-index`.
+8. Health check: `docker compose run --rm coco-wiki coco-wiki doctor`.
 
 The MCP server listens on `localhost:8765` (HTTP transport). For stdio
 clients, set `mcp.transport: stdio` in `config.yml` and run via
