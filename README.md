@@ -19,22 +19,22 @@ In active development. Following the implementation plan at [`docs/superpowers/p
 | 9 | Link resolver (wiki → code symbol/path) | Done |
 | 10 | Hybrid retrieval service (RRF over vector + BM25 + symbols) | Done |
 | 11 | MCP server + 7 tools | Done |
-| 12 | CLI (`serve` / `index` / `doctor`) | Pending |
+| 12 | CLI (`serve` / `index` / `doctor`) | Done |
 | 13 | Docker Compose deployment (postgres + ollama + coco-wiki) | Pending |
 | 14 | Evaluation harness + CI | Pending |
 
-84 unit tests passing. Next up: Task 12 (CLI + Doctor).
+96 unit tests passing. Next up: Task 13 (Docker Compose deployment).
 
 ## Resuming Work
 
 If you're picking this up in a fresh session:
 
 1. Read `docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.md` for the design and `docs/superpowers/plans/2026-05-18-wiki-codebase-mcp-implementation.md` for the task list.
-2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 84 passes.
-3. Resume execution from Task 12 using the subagent-driven workflow:
+2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 96 passes.
+3. Resume execution from Task 13 using the subagent-driven workflow:
    - Implementer subagent → spec compliance review → code quality review
-   - Amend until both reviews pass, then move to Task 13
-4. Conventions established in Tasks 1-11:
+   - Amend until both reviews pass, then move to Task 14
+4. Conventions established in Tasks 1-12:
    - Path B (no cocoindex): `src/coco_wiki/flows/embedding.py` shares the Ollama HTTP helper between code and wiki flows
    - `structlog.get_logger()` with snake_case event names + structured kwargs
    - `os.walk(..., followlinks=False)` + `dirnames[:] = [...]` for repo walking
