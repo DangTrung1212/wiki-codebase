@@ -20,10 +20,10 @@ In active development. Following the implementation plan at [`docs/superpowers/p
 | 10 | Hybrid retrieval service (RRF over vector + BM25 + symbols) | Done |
 | 11 | MCP server + 7 tools | Done |
 | 12 | CLI (`serve` / `index` / `doctor`) | Done |
-| 13 | Docker Compose deployment (postgres + ollama + coco-wiki) | Pending |
+| 13 | Docker Compose deployment (postgres + ollama + coco-wiki) | Done |
 | 14 | Evaluation harness + CI | Pending |
 
-96 unit tests passing. Next up: Task 13 (Docker Compose deployment).
+96 unit tests passing. Next up: Task 14 (Evaluation harness + CI).
 
 ## Resuming Work
 
@@ -31,10 +31,10 @@ If you're picking this up in a fresh session:
 
 1. Read `docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.md` for the design and `docs/superpowers/plans/2026-05-18-wiki-codebase-mcp-implementation.md` for the task list.
 2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 96 passes.
-3. Resume execution from Task 13 using the subagent-driven workflow:
+3. Resume execution from Task 14 using the subagent-driven workflow:
    - Implementer subagent → spec compliance review → code quality review
-   - Amend until both reviews pass, then move to Task 14
-4. Conventions established in Tasks 1-12:
+   - Amend until both reviews pass, then run the final cross-task review
+4. Conventions established in Tasks 1-13:
    - Path B (no cocoindex): `src/coco_wiki/flows/embedding.py` shares the Ollama HTTP helper between code and wiki flows
    - `structlog.get_logger()` with snake_case event names + structured kwargs
    - `os.walk(..., followlinks=False)` + `dirnames[:] = [...]` for repo walking
