@@ -13,6 +13,11 @@ mcp:
 
 poll_interval_minutes: 15
 
+# Where the indexer clones repositories. Resolved relative to the
+# current working directory when relative. Use an absolute path on
+# servers (e.g. /var/lib/coco-wiki/repos).
+workspace_dir: ./repos
+
 repos:
   - name: wiki
     kind: wiki

@@ -66,3 +66,27 @@ def test_load_config_applies_defaults_for_omitted_sections(tmp_path: Path):
     assert config.mcp.port == 8765
     assert config.mcp.transport == "sse"
     assert config.poll_interval_minutes == 15
+
+
+def test_load_config_workspace_dir(tmp_path: Path):
+    """workspace_dir defaults to './repos' and is overridable."""
+    cfg_default = tmp_path / "default.yml"
+    cfg_default.write_text(
+        """
+postgres:
+  dsn: postgresql://test:test@localhost:5432/test
+"""
+    )
+    config = load_config(cfg_default)
+    assert config.workspace_dir == "./repos"  # default
+
+    cfg_custom = tmp_path / "custom.yml"
+    cfg_custom.write_text(
+        """
+postgres:
+  dsn: postgresql://test:test@localhost:5432/test
+workspace_dir: /var/lib/coco-wiki/repos
+"""
+    )
+    config = load_config(cfg_custom)
+    assert config.workspace_dir == "/var/lib/coco-wiki/repos"

@@ -48,6 +48,12 @@ class Config(BaseModel):
     postgres: PostgresConfig = Field(default_factory=PostgresConfig)
     mcp: MCPConfig = Field(default_factory=MCPConfig)
     poll_interval_minutes: int = 15
+    # Local directory where the GitPoller clones repositories. Resolved
+    # relative to the current working directory when relative. Default
+    # ``./repos`` so the value is portable across operating systems —
+    # an absolute path like ``/tmp/coco-wiki-repos`` would be wrong on
+    # Windows.
+    workspace_dir: str = "./repos"
     repos: list[RepoConfig] = Field(default_factory=list)
 
 def load_config(path: Path | str) -> Config:
