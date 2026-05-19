@@ -16,25 +16,25 @@ In active development. Following the implementation plan at [`docs/superpowers/p
 | 6 | Wiki chunker (heading-aware, frontmatter, wikilinks, code-fence safe) | Done |
 | 7 | Code indexing flow (walk → chunk → embed → upsert) | Done |
 | 8 | Wiki indexing flow (markdown chunks → embed → upsert) | Done |
-| 9 | Link resolver (wiki → code symbol/path) | Pending |
+| 9 | Link resolver (wiki → code symbol/path) | Done |
 | 10 | Hybrid retrieval service (RRF over vector + BM25 + symbols) | Pending |
 | 11 | MCP server + 7 tools | Pending |
 | 12 | CLI (`serve` / `index` / `doctor`) | Pending |
 | 13 | Docker Compose deployment (postgres + ollama + coco-wiki) | Pending |
 | 14 | Evaluation harness + CI | Pending |
 
-34 unit tests passing. Next up: Task 9 (Link Resolver).
+59 unit tests passing. Next up: Task 10 (Hybrid Retrieval Service).
 
 ## Resuming Work
 
 If you're picking this up in a fresh session:
 
 1. Read `docs/superpowers/specs/2026-05-18-wiki-codebase-mcp-design.md` for the design and `docs/superpowers/plans/2026-05-18-wiki-codebase-mcp-implementation.md` for the task list.
-2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 34 passes.
-3. Resume execution from Task 9 using the subagent-driven workflow:
+2. Verify the local toolchain: `uv sync --dev && uv run pytest tests/unit/ -v` should produce 59 passes.
+3. Resume execution from Task 10 using the subagent-driven workflow:
    - Implementer subagent → spec compliance review → code quality review
-   - Amend until both reviews pass, then move to Task 10
-4. Conventions established in Tasks 1-8:
+   - Amend until both reviews pass, then move to Task 11
+4. Conventions established in Tasks 1-9:
    - Path B (no cocoindex): `src/coco_wiki/flows/embedding.py` shares the Ollama HTTP helper between code and wiki flows
    - `structlog.get_logger()` with snake_case event names + structured kwargs
    - `os.walk(..., followlinks=False)` + `dirnames[:] = [...]` for repo walking
