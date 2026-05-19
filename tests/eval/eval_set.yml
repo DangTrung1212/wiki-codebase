@@ -1,0 +1,44 @@
+# Evaluation set for retrieval recall@K.
+#
+# Each ``wiki_questions`` entry is a (question, expected_wiki_path,
+# expected_section?) triple. The runner calls ``search_wiki(question)``
+# and counts a hit when ``expected_wiki_path`` appears (suffix match) in
+# the top ``k`` results. ``expected_section`` is optional and tightens
+# the match to require the chunk's ``section`` to also match.
+#
+# Each ``implementation_questions`` entry is a (question, expected_symbol,
+# expected_kind?) triple. The runner calls ``get_implementation(symbol)``
+# and counts a hit when a result has ``symbol_name`` or ``qualified_name``
+# equal to ``expected_symbol``. ``expected_kind`` is optional.
+#
+# Threshold: the runner exits non-zero when either recall@k drops below
+# ``threshold`` (default 0.85). Override via ``--threshold`` on the CLI.
+#
+# This file ships empty by default. Operators populate it for their
+# specific wiki/code corpus. See the commented examples below for the
+# expected shape.
+
+# wiki_questions:
+#   - question: "How does checkout work?"
+#     expected_wiki_path: "docs/checkout-flow.md"
+#     expected_section: "Checkout Flow"
+#
+#   - question: "What are the discount stacking rules?"
+#     expected_wiki_path: "docs/checkout-flow.md"
+#     expected_section: "Stacking Rules"
+
+# implementation_questions:
+#   - question: "Show me the applyDiscount function"
+#     expected_symbol: "applyDiscount"
+#     expected_kind: "function"
+#
+#   - question: "Where is UserService defined?"
+#     expected_symbol: "UserService"
+#     expected_kind: "class"
+#
+#   - question: "Find the login method"
+#     expected_symbol: "UserService.login"
+#     expected_kind: "method"
+
+wiki_questions: []
+implementation_questions: []
