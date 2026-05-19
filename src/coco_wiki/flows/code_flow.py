@@ -21,17 +21,18 @@ incremental indexing but that trade is documented in the plan.
 from __future__ import annotations
 
 import hashlib
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-import httpx
 import structlog
 from sqlalchemy import delete
 
 from ..db import get_engine, get_session_factory
 from ..models import CodeChunk, Symbol as SymbolModel
 from ..symbols.extractor import SymbolExtractor
+from .embedding import embed_text
 
 logger = structlog.get_logger()
 
@@ -195,26 +196,28 @@ class CodeFlow:
         """Yield indexable code files under ``self.repo_path``.
 
         Skips vendored/build/IDE directories and files larger than
-        ``_MAX_FILE_BYTES``.
+        ``_MAX_FILE_BYTES``. Uses ``os.walk`` with ``followlinks=False``
+        to avoid infinite recursion on cyclic symlinks (which
+        ``Path.rglob`` would happily follow).
         """
-        root = self.repo_path
-        for entry in root.rglob("*"):
-            if not entry.is_file():
-                continue
-            try:
-                rel_parts = entry.relative_to(root).parts
-            except ValueError:
-                continue
-            if any(part in _SKIP_DIRS for part in rel_parts):
-                continue
-            if entry.suffix.lower() not in _LANGUAGE_BY_EXTENSION:
-                continue
-            try:
-                if entry.stat().st_size > _MAX_FILE_BYTES:
+        for dirpath, dirnames, filenames in os.walk(
+            self.repo_path, followlinks=False,
+        ):
+            # Prune the descent in place: ``os.walk`` consults the
+            # mutated ``dirnames`` list, so removing entries here
+            # prevents recursion into them.
+            dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
+
+            for filename in filenames:
+                file_path = Path(dirpath) / filename
+                if file_path.suffix.lower() not in _LANGUAGE_BY_EXTENSION:
                     continue
-            except OSError:
-                continue
-            yield entry
+                try:
+                    if file_path.stat().st_size > _MAX_FILE_BYTES:
+                        continue
+                except OSError:
+                    continue
+                yield file_path
 
     # ---- internals --------------------------------------------------------
 
@@ -258,42 +261,9 @@ class CodeFlow:
     def _embed(self, text: str) -> list[float]:
         """Embed ``text`` via the configured provider.
 
-        Currently only ``provider=ollama`` is implemented. A simple per-text
-        request loop; batching/retries are intentionally out of scope for v1.
-
-        Raises:
-            NotImplementedError: if the provider is not ``ollama``.
-            RuntimeError: if Ollama returns no embedding, or returns one of
-                the wrong dimensionality. The schema's ``Vector(768)`` column
-                would otherwise fail mid-commit after embedding many chunks.
+        Thin wrapper over :func:`coco_wiki.flows.embedding.embed_text`
+        so existing tests can monkeypatch ``httpx.post`` and so
+        subclasses (or the wiki flow) can override embedding behaviour
+        without reaching into a free function.
         """
-        provider = self.embedding_config.get("provider", "ollama")
-        if provider != "ollama":
-            raise NotImplementedError(f"unsupported embedding provider: {provider}")
-
-        base_url = self.embedding_config.get(
-            "base_url", "http://localhost:11434"
-        ).rstrip("/")
-        model = self.embedding_config.get("model", "nomic-embed-text")
-        expected_dims = self.embedding_config.get("dimensions", 768)
-
-        response = httpx.post(
-            f"{base_url}/api/embeddings",
-            json={"model": model, "prompt": text},
-            timeout=60.0,
-        )
-        response.raise_for_status()
-        data = response.json()
-        embedding = data.get("embedding")
-        if not embedding:
-            raise RuntimeError(f"Ollama returned empty embedding for model {model!r}")
-
-        if len(embedding) != expected_dims:
-            raise RuntimeError(
-                f"Embedding dimension mismatch: model {model!r} returned "
-                f"{len(embedding)} dimensions, but schema expects {expected_dims}. "
-                f"Update Vector(...) in models.py and the migration before "
-                f"changing models."
-            )
-
-        return embedding
+        return embed_text(text, self.embedding_config)
